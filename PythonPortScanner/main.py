@@ -4,7 +4,7 @@ DESCRIPTION: A port scanner made with the Python language. It will take in targe
 either domain names or IP addresses, that the user specifies and scan each to see which
 of some common ports are currently open on that target.
 AUTHOR: Kyla Karnoski
-VERSION: 12.15.2026v3
+VERSION: 12.15.2026v4
 """
 
 import IP_Port_checks

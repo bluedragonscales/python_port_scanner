@@ -5,9 +5,8 @@ import socket
 # Check and/or change target to an IP address from a high-level domain name.
 from IPy import IP
 
-
 # This is a list of common ports to be scanned to see if each target has one open.
-common_ports = [22, 25, 80, 110, 143, 443]
+common_ports = [21, 22, 53, 80, 110, 143, 443, 445, 3389]
 
 # SCAN FUNCTION. Take in the targets of the user's input and issue functionality
 # depending on the need.
@@ -25,6 +24,12 @@ def scan(target):
         scan_port(converted_ip, port)
 
 
+# GET BANNER FUNCTION. If a port is found open, grab banner information to see what
+# services are running on that open port and then return it to the "scan_port" function.
+def get_banner(sock):
+    # print('Inside get_banner function')
+    banner = sock.recv(1024)
+    return banner.decode('utf-8', errors='ignore').strip()
 
 
 # CHECK IP ADDRESS FUNCTION. If a domain name is used, this will check for the actual
@@ -61,13 +66,23 @@ def scan_port(ipaddress, port):
         # function.
         sock.connect((ipaddress, port))
 
-        # Notify the user that the port is open if successfully connected.
-        print(f'[+] Port {port} Is Open')
-        # Close the temporary socket object.
-        sock.close()
-    # except Exception as e:
-    #     print(type(e).__name__, str(e))
+        try:
+            # Retrieve the metadata (if possible) to see which services are running on
+            # that port.
+            # print('Did I get the banner information?')
+            banner = get_banner(sock)
+            # Notify the user that the port is open if successfully connected and show
+            # banner information with it.
+            print(f'[+] Port {port} Is Open {banner}')
+
+            # Close the temporary socket object.
+            sock.close()
+        except:
+            # If there is no banner information, just inform the user the port is open.
+            print(f'[+] Port {port} Is Open')
+
+            # Close the temporary socket object.
+            sock.close()
     except:
-        # Notify the user that the port is closed if connection is unsuccessful.
-        # print(f'[!] Port {port} Is Closed and is type ' + str(type(port)))
-        pass
+        # If unable to connect to the port, inform the user the port is closed.
+        print(f'[-] Port {port} Is Closed')
